@@ -143,6 +143,16 @@ topology:
       cpu: 0.25
       cpu-set: "6-11"
       memory: 128mb
+    # whoami web servers of the data center (image built from showroom/images/whoami: traefik/whoami on Alpine). 80/tcp is the pool of the
+    # whoami HAProxy service of the firewalls. One per leaf in DC-WEB (VLAN 40, VNI 10040): one broadcast domain stretched by EVPN type-2.
+    web-servers:
+      kind: linux
+      image: showroom/whoami:latest
+      image-pull-policy: never
+      network-mode: none
+      cpu: 0.1
+      cpu-set: "6-11"
+      memory: 64mb
 
   nodes:
     # ---------------- VyOS firewalls (10.16.10.11-19) ----------------
@@ -285,6 +295,24 @@ topology:
         - ip addr add 172.24.20.12/24 dev eth1
         - ip route add default via 172.24.20.1
         - ping -c 1 -W 2 172.24.20.1
+    whoami1:   # Leaf-1 eth13, DC-WEB (VLAN 40), whoami web server (address allocated by NetBox IPAM)
+      group: web-servers
+      exec:
+        - ip addr add 172.24.40.2/24 dev eth1
+        - ip route add default via 172.24.40.1
+        - ping -c 1 -W 2 172.24.40.1
+    whoami2:   # Leaf-2 eth13, DC-WEB (VLAN 40), whoami web server (address allocated by NetBox IPAM)
+      group: web-servers
+      exec:
+        - ip addr add 172.24.40.3/24 dev eth1
+        - ip route add default via 172.24.40.1
+        - ping -c 1 -W 2 172.24.40.1
+    whoami3:   # Leaf-3 eth13, DC-WEB (VLAN 40), whoami web server (address allocated by NetBox IPAM)
+      group: web-servers
+      exec:
+        - ip addr add 172.24.40.4/24 dev eth1
+        - ip route add default via 172.24.40.1
+        - ping -c 1 -W 2 172.24.40.1
 
   links:
     # --- External WAN ---
@@ -358,3 +386,6 @@ topology:
     - endpoints: ["Leaf-3:eth10", "iperf-server1:eth1"]
     - endpoints: ["Leaf-3:eth11", "iperf-server2:eth1"]
     - endpoints: ["Leaf-3:eth12", "server3:eth1"]
+    - endpoints: ["Leaf-1:eth13", "whoami1:eth1"]
+    - endpoints: ["Leaf-2:eth13", "whoami2:eth1"]
+    - endpoints: ["Leaf-3:eth13", "whoami3:eth1"]
