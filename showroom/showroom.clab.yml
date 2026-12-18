@@ -8,6 +8,10 @@ topology:
   # CPU layout of the 16-CPU host: 0-5 shared by the 7 Tarvos nodes (cpu cap of their group), 6-11 shared by the
   # VyOS, IOL and client containers (the cpu caps of their groups), 12-15 left to the other services of the host
   # (NetBox, LibreNMS, OpenObserve, Semaphore).
+  defaults:
+    # Every node comes back when Docker starts (host reboot) unless it was stopped by hand. Only the containers and their
+    # mgmt interface come back: the veth links between nodes are gone after a restart, so the lab still needs a redeploy.
+    restart-policy: unless-stopped
   groups:
     vyatta:
       kind: vyosnetworks_vyos
