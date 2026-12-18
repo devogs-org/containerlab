@@ -42,6 +42,18 @@ A plain `destroy` then `deploy` works too, but takes ~6 min because containerlab
 one after the other. Use `--cleanup` unless the IOL nvram must be kept (snapshots in `showroom/flash/` are kept
 either way).
 
+## Showroom: restart policy and host reboot
+Every node has `restart-policy: unless-stopped` (`topology.defaults`): after a host reboot Docker starts the containers again,
+unless they were stopped by hand. Only the containers and their mgmt interface (`clab-mgmt`) come back: the veth links between
+nodes die with the container and nothing recreates them. The IOL nodes then wait for their data interfaces, exit after
+`IOL_INTF_WAIT_TIMEOUT` and are restarted again by Docker (a slow loop, harmless). To get the lab back after a reboot:
+```
+containerlab destroy -t showroom/showroom.clab.yml --cleanup
+containerlab deploy -t showroom/showroom.clab.yml
+```
+then run the DAY-1 templates from Semaphore (the nodes boot with their startup configuration only) and a SANITY run.
+`docker update --restart unless-stopped <container>` sets the policy on a running node until the next deploy.
+
 ## Showroom: CPU limits
 The containers of the showroom are capped so a broadcast or DHCP storm cannot take the whole host (the Cisco IOL L2 images
 reject `storm-control` and MQC `service-policy`, so the container is the only place to limit them). Host of 16 CPUs:
