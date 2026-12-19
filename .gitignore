@@ -2,3 +2,5 @@ clab-*/
 # NetWatcher agent credentials (AGENT_PIN env files) and runtime state (agent_auth.json PSK, logs)
 showroom/configs/netwatcher/
 showroom/netwatcher/
+# Talos node state (etcd, containerd, kubelet, machine configuration with secrets): local runtime data
+showroom/talos/
