@@ -159,8 +159,9 @@ topology:
       memory: 64mb
 
     # Kubernetes nodes of the cluster k8s-showroom (NetBox): Talos Linux in container mode (no kind of its own, so the linux kind with the
-    # mounts of the talosctl docker provisioner). eth0 is on clab-mgmt (Talos API, Kubernetes API VIP 10.16.10.50, etcd, default route), eth1
-    # is a /31 to the leaf (kubelet node IP, Cilium native routing and BGP). The nodes boot unconfigured (maintenance mode) and get their
+    # mounts of the talosctl docker provisioner). eth0 is on clab-mgmt (Talos API only, plus the default route), eth1 is a /31 to the leaf
+    # and carries all Kubernetes traffic (etcd, kube-apiserver, kubelet node IP, Cilium native routing and BGP; the API VIP and Hubble UI
+    # are LoadBalancer addresses of 172.24.101.0/24, reached through the firewall). The nodes boot unconfigured (maintenance mode) and get their
     # machine configuration from the showroom-k8s repository (Semaphore). The state folders keep etcd, containerd and the kubelet across
     # restarts and must exist (see README): mkdir -p showroom/talos/<node>/{run,system,tmp,var,system-state,opt}.
     talos:
@@ -341,7 +342,7 @@ topology:
         - ip route add default via 172.24.40.1
         - ping -c 1 -W 2 172.24.40.1
 
-    # ---------------- Kubernetes (Talos) nodes (10.16.10.50-59, addresses from NetBox; .50 = Kubernetes API VIP) ----------------
+    # ---------------- Kubernetes (Talos) nodes (10.16.10.51-59, addresses from NetBox) ----------------
     k8s-node1:   # Leaf-1 eth14 (eth1 172.17.66.1/31)
       group: talos
       mgmt-ipv4: 10.16.10.51
