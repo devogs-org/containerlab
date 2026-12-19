@@ -1,6 +1,17 @@
 # containerlab
 Generic, reusable network lab topologies built with Containerlab. Features various NOS (Tarvos, Cisco IOL, VyOS), L2/L3 configurations, and automated deployment scripts for quick, efficient network experimentation and validation.
 
+## Showroom: Kubernetes (Talos) nodes
+`k8s-node1..3` (group `talos`) run Talos Linux in container mode and form the cluster `k8s-showroom` (NetBox). Each node is control
+plane + worker: eth0 on `clab-mgmt` (address from NetBox, Kubernetes API VIP `10.16.10.50`), eth1 a `/31` to `Leaf-N:eth14` (Cilium
+native routing and BGP with the leaf, configured by `showroom-ansible` tag `dc_k8s_bgp`). The nodes boot unconfigured (Talos
+maintenance mode); the repository `showroom-k8s` (Semaphore) applies the machine configuration, bootstraps etcd and installs Cilium
+and Flux. Their state (etcd, containerd, kubelet, machine configuration) lives in `showroom/talos/<node>` (git-ignored, contains
+secrets): the folders must exist before deploying, and removing them resets the node.
+```
+mkdir -p showroom/talos/{k8s-node1,k8s-node2,k8s-node3}/{run,system,tmp,var,system-state,opt}
+```
+
 ## Showroom: Cisco IOL flash
 Each Cisco IOL node mounts `showroom/flash/<node>` as `unix:/flash/` (persistent snapshots and rollback files,
 kept outside `clab-showroom/` so `--reconfigure` does not remove them). Containerlab requires the folders to
